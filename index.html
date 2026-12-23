@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marina · Lead desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182840;font:14px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:1150px;margin:auto;padding:28px 24px}nav,header,.line,.bar,form{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{margin-bottom:28px}strong{font-size:16px}small,.sub{color:#64738a;font-size:13px}button,select,input{font:inherit;padding:10px 14px;border:1px solid #d9dfe7;border-radius:10px;background:white;color:inherit;min-width:0}button,select{cursor:pointer}button:hover{border-color:#297567}button:disabled{opacity:.6;cursor:wait}.primary{background:#146953;color:white;border-color:#146953;font-weight:600}.logo{background:#162c46;color:#fff;width:36px;height:36px;text-align:center;border-radius:10px;font:bold 23px/36px Georgia}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px;margin:0 0 4px}h2{font-size:17px;margin:0}p{margin:0}.panel,.flow{background:white;border:1px solid #dfe4eb;border-radius:17px;overflow:hidden;box-shadow:0 3px 8px #18314504}.flow{padding:18px 22px;margin:22px 0 18px}.steps{display:flex;gap:5px;justify-content:space-between;align-items:center;margin-top:14px;font-weight:500;color:#7b8696;font-size:13px}.steps i{flex:1;height:1px;background:#dce4e7}.steps span:before{content:'○';margin-right:6px}.done span{color:#146953}.done span:before{content:'✓'}.done i{background:#98cbbd}section{display:grid;grid-template-columns:1.06fr 1fr;gap:18px}.bar{padding:17px 20px;border-bottom:1px solid #e6ebef}.chat{background:#eaf2ef;overflow:auto;height:338px;padding:18px;display:flex;flex-direction:column;gap:10px}.bubble{align-self:flex-start;background:white;border-radius:4px 14px 14px 14px;padding:10px 14px;max-width:85%;overflow-wrap:anywhere}.me{align-self:flex-end;background:#166852;color:white;border-radius:14px 4px 14px 14px}.empty{margin:auto;text-align:center;color:#57726a;max-width:270px}.empty b{display:block;font-size:18px;margin-bottom:6px}form{padding:14px}input{flex:1}.pill{padding:4px 10px;border-radius:20px;font-size:12px;background:#eef1f6;color:#54637a}.Hot{background:#ffe4db;color:#a33916}.Warm{background:#fff0ce;color:#805800}.Cold{background:#e7efff;color:#2e599b}.details{padding:20px}.track{height:7px;background:#e9eef2;border-radius:10px;margin:10px 0}.track div{height:100%;background:#189673;border-radius:10px;transition:width .25s}#fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}#fields b{display:block;margin-top:2px}.task{padding:14px 16px;border-radius:10px;background:#edf3fb;color:#2b4769}.task b{display:block;margin:3px 0}footer{margin-top:16px;font-size:12px;color:#64738a}#err{color:#ae3929;margin-top:8px}#score{font-size:24px}a{color:inherit}.wrap{flex-wrap:wrap}
+@media(max-width:830px){section{grid-template-columns:1fr}.steps,header,nav{flex-wrap:wrap}.steps i{display:none}.steps{justify-content:flex-start;gap:12px}main{padding:16px}.chat{height:300px}.bar{flex-wrap:wrap}nav{margin-bottom:18px}}
+details{margin-top:18px}summary{font-weight:600;cursor:pointer;padding:15px 20px}#nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin:4px 20px 18px}#nodes div{background:#f4f7fa;padding:12px;border-radius:9px}#nodes b{display:block;font-size:13px}#nodes small{font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#162c46;color:#e1f8ef;margin:0;padding:15px 20px;font-size:12px}details>p{padding:0 20px 10px;font-weight:600}
+
+#showFlow{color:#12634e;background:#ebf7f1;border-color:#c7e5d8;font-weight:600;padding:7px 12px}
+dialog{width:min(960px,96vw);border:0;border-radius:18px;color:inherit;padding:0;box-shadow:0 20px 90px #081a3f44}
+dialog::backdrop{background:#0a1e37a6}
+#map{background:radial-gradient(#d9e1ea 1px,transparent 1px) 0 0/16px 16px,#f6f9fc;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;padding:25px}
+#map article{position:relative;border:1px solid #c9d8df;background:white;padding:14px;border-radius:12px;box-shadow:0 3px 8px #18284008;overflow-wrap:anywhere}
+#map article:after{position:absolute;top:calc(50% - 15px);right:-28px;content:'→';color:#387664;font-size:21px}
+#map article:nth-child(4){grid-area:2/3}#map article:nth-child(5){grid-area:2/2}#map article:nth-child(6){grid-area:2/1}
+#map article:nth-child(4):after,#map article:nth-child(5):after{content:'←';left:-28px;right:auto}
+#map article:nth-child(3):after,#map article:nth-child(6):after{content:'↓';top:auto;bottom:-32px;right:50%}
+#map article:last-child:after{display:none}
+#map b{display:block;margin:5px 0}#map small{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#12634e;font-weight:700}
+#map p{color:#526479;font-size:13px}
+@media(max-width:680px){#map{grid-template-columns:1fr;gap:27px;padding:15px}#map article{grid-area:auto!important}#map article:after{content:'↓'!important;top:auto!important;bottom:-29px!important;left:50%!important}}
+</style>
+<main>
+<nav><div class="line"><div class="logo">M</div><strong>Marina Realty</strong><span class="pill">Local demo</span></div><div class="line"><small id="count"></small><button id="reset">Reset demo</button></div></nav>
+<header><div><h1>Lead qualification</h1><p class="sub">Send a message as a buyer or renter, or run a sample conversation.</p></div><div class="line wrap"><select id="person" aria-label="Sample lead"><option>Ahmed · Hot</option><option>Sara · Warm</option><option>Ali · Cold</option></select><button id="play" class="primary">▶ &nbsp; Run demo</button></div></header>
+<div class="flow"><div class="line"><div><b>n8n workflow</b><br><small id="run">Waiting for a message</small></div><button id="showFlow">Show workflow</button></div>
+<div class="steps" id="steps"><span>Webhook</span><i></i><span>Memory</span><i></i><span>Mock AI</span><i></i><span>Score</span><i></i><span>GHL upsert</span><i></i><span>Queue</span><i></i><span>Reply</span></div><p id="err" role="alert"></p></div>
+<section><div class="panel"><div class="bar"><div><h2>WhatsApp · Simulator</h2><small id="who"></small></div><span class="pill">Buyer view</span></div>
+<div id="chat" class="chat" aria-live="polite"></div>
+<form id="form"><input autocomplete="off" maxlength="500" aria-label="Message" id="msg" placeholder="I want to buy in Dubai…" required><button class="primary">Send</button></form></div>
+<div class="panel"><div class="bar"><div><h2>GoHighLevel · Mock CRM</h2><small id="ref"></small></div><b id="tag" class="pill">New</b></div>
+<div class="details"><div class="line"><b>Lead score</b><div><strong id="score">0</strong> / 100</div></div><div class="track"><div id="fill"></div></div>
+<small id="points"></small><div id="fields"></div><div class="task"><small>Next action</small><b id="action"></b><small id="status"></small></div></div></div></section>
+<details class="panel"><summary>Inspect workflow &amp; latest response</summary><div id="nodes"></div><p>Webhook response · selected contact</p><pre id="json"></pre></details>
+<footer class="line wrap"><span>Fictional contacts only. Messages stay local. No real outreach or calendar bookings.</span><a href="http://127.0.0.1:5679/workflow/MarinaDemo123456" target="_blank" rel="noopener">Open n8n editor ↗</a></footer>
+<dialog id="diagram" aria-labelledby="diagramTitle">
+<div class="bar"><div><h2 id="diagramTitle">WhatsApp to GoHighLevel</h2><small id="caption"></small></div><button id="hideFlow">Close</button></div>
+<div id="map"></div>
+<div class="bar"><small>Workflow overview · WhatsApp, AI and CRM are simulated.</small><a href="http://127.0.0.1:5679/workflow/MarinaDemo123456" target="_blank" rel="noopener">Open n8n canvas ↗</a></div></dialog>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const leads=[
+ ['Ahmed','971000000001',['Hi, I want to buy a property','1.5 million AED','Dubai Marina','Within 30 days','Yes please']],
+ ['Sara','971000000002',['I want to buy','AED 1,200,000','Downtown Dubai','90 days','No thanks']],
+ ['Ali','971000000003',['Looking to rent','80k AED','JVC','3 months','No']]
+];
+let data, busy=false;
+$('showFlow').onclick=()=>{$('caption').textContent=lead()[0]+' · '+$('run').textContent;$('diagram').showModal()};
+$('hideFlow').onclick=()=>$('diagram').close();
+const descriptions=['Receive a WhatsApp event via POST.','Read phone, name, text and message ID.','Look up saved answers by phone.','Extract intent, budget, area, timeline and callback preference.','Calculate a score and choose the next question or stage.','Create or update one contact per phone.','Save the current sales pipeline stage.','Queue follow-up after qualification. Respect the callback choice.','Return the next question or confirmation to the chat.'];
+const lead=()=>leads[$('person').selectedIndex];
+async function api(path,body){
+ const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+ const j=await r.json(); if(!r.ok)throw Error(j.error);return j
+}
+async function refresh(){data=await api('/state');render()}
+function render(){
+ const [name,phone]=lead(), mine=x=>x.phone===phone, a=data.messages.filter(mine), last=a.at(-1), c=data.contacts.find(mine)||{}, f=c.fields||{}, o=data.opportunities.find(x=>x.contact===c.contact)||{}, q=data.queue.find(x=>x.contact===c.contact);
+ $('json').textContent=last?JSON.stringify(last,null,2):'Send a message to inspect the response.';
+ $('who').textContent=name+'  ·  +'+phone;
+ $('count').textContent=data.contacts.length+' contacts  ·  '+data.opportunities.length+' opportunities';
+ $('chat').replaceChildren();
+ if(!a.length)$('chat').innerHTML='<div class="empty"><b>Start a conversation</b>Try “Hi, I’m looking for a property” and answer the assistant’s questions.</div>';
+ for(const m of a)for(const [text,cls] of [[m.text,'bubble me'],[m.reply,'bubble']]){
+  const div=document.createElement('div');div.className=cls;div.textContent=text;$('chat').append(div)
+ }
+ $('chat').scrollTop=$('chat').scrollHeight;
+ $('steps').className=last?'steps done':'steps';
+ $('run').textContent=last?'Execution #'+last.execution+' · Completed':'Waiting for a message';
+ $('ref').textContent=c.contact?name+' · '+c.contact+' / '+o.opportunity:'No contact yet';
+ $('score').textContent=c.score||0;$('fill').style.width=(c.score||0)+'%';
+ $('tag').textContent=c.tag||'New';$('tag').className='pill '+(c.tag||'');
+ const p=c.points||{};$('points').textContent='Budget +'+(p.budget||0)+'  ·  Timeline +'+(p.timeline||0)+'  ·  Area +'+(p.location||0)+'  ·  Call +'+(p.call||0);
+ $('fields').replaceChildren();
+ for(const [label,value] of Object.entries({'Intent':f.intent,'Budget':f.budget?'AED '+f.budget.toLocaleString('en-US'):null,'Location':f.location,'Timeline':f.days?f.days+' days':null,'Callback':f.call==null?null:f.call?'Requested':'Declined','Pipeline stage':o.stage})){
+ const box=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=label;b.textContent=value||'—';box.append(s,b);$('fields').append(box)
+ }
+ $('action').textContent=q?.action||last?.action||'Waiting for first message';
+ $('status').textContent=q?'Queued in mock CRM · No message sent':last?'Collecting preferences':'New leads appear automatically';
+}
+async function task(fn){
+ if(busy)return;busy=true;$('err').textContent='';
+ const controls=document.querySelectorAll('button,select,input');controls.forEach(e=>e.disabled=true);
+ try{await fn()}catch(e){$('err').textContent=e.message;$('run').textContent='Run failed';$('steps').className='steps'}
+ finally{busy=false;controls.forEach(e=>e.disabled=false)}
+}
+async function send(text){
+ const [name,phone]=lead();$('run').textContent='Running in n8n…';$('steps').className='steps';
+ await api('/send',{name,phone,text,id:crypto.randomUUID()});await refresh()
+}
+$('person').onchange=()=>{render();$('msg').value='';$('err').textContent=''};
+$('form').onsubmit=e=>{e.preventDefault();if($('msg').value.trim()) task(async()=>{await send($('msg').value);$('msg').value=''})};
+$('play').onclick=()=>task(async()=>{
+ const [name,phone,script]=lead();
+ const old=data.messages.some(m=>m.phone===phone);
+ for(const text of old?[script.join('. ').replace('Yes please','Please call me').replace(/No( thanks)?$/,'No calls')]:script){
+ await send(text);await new Promise(done=>setTimeout(done,650))
+ }});
+$('reset').onclick=()=>{if(confirm('Clear all local demo conversations, contacts and queued actions?'))task(async()=>{await api('/reset',{});await refresh()})};
+task(async()=>{
+ await refresh();
+ const flow=await api('/workflow');
+ flow.nodes.forEach((n,i)=>{
+ const box=document.createElement('div'),title=document.createElement('b'),sub=document.createElement('small');
+ title.textContent=(i+1)+'. '+n.name;
+ sub.textContent=n.parameters.url?'POST '+new URL(n.parameters.url).pathname:n.parameters.path?'POST /webhook/'+n.parameters.path:'JavaScript';
+ box.append(title,sub);$('nodes').append(box);
+ const card=document.createElement('article'),kind=document.createElement('small'),name=document.createElement('b'),body=document.createElement('p');
+ kind.textContent='0'+(i+1)+' · '+(n.parameters.url?'HTTP request':n.parameters.path?'Trigger':'Code');
+ name.textContent=n.name;body.textContent=descriptions[i];card.append(kind,name,body);$('map').append(card)
+ })
+})
+</script></html>

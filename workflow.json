@@ -1,0 +1,289 @@
+{
+  "name": "Marina | WhatsApp to GHL (local demo)",
+  "id": "MarinaDemo123456",
+  "active": false,
+  "nodes": [
+    {
+      "name": "WhatsApp webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "id": "b0ebdd3d-9a7f-58ab-8ac0-6610c8a621ee",
+      "position": [
+        200,
+        320
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "marina-leads",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "9ac958fb-7332-4053-b126-83429405ceab"
+    },
+    {
+      "name": "Read message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "6bc5e028-371b-52de-9e4f-16c642a6e43f",
+      "position": [
+        420,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const event = $input.first().json.body.entry[0].changes[0].value;\nconst msg = event.messages[0];\nif (msg.type !== 'text' || !msg.text.body.trim() || !msg.id || !/^\\d{8,15}$/.test(msg.from)) throw Error('Expected a text message with id and phone');\nreturn [{json:{id:msg.id, phone:msg.from, name:event.contacts[0].profile.name,\n text:msg.text.body.trim(), execution:String($execution.id)}}];"
+      }
+    },
+    {
+      "name": "Load conversation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "ffd581ab-e62f-5d00-8577-0b46ca575c35",
+      "position": [
+        640,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/memory",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 500
+    },
+    {
+      "name": "Extract fields (mock AI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "dbac8a7e-d7d6-5742-ba3c-6909ae42a418",
+      "position": [
+        860,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/extract",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 500
+    },
+    {
+      "name": "Score and qualify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "0c3effd9-8d1f-5522-9bd4-04d27eea674c",
+      "position": [
+        1080,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst f = d.fields;\nconst points = {budget: f.budget > 1000000 ? 30 : 0, timeline: f.days <= 30 && f.days > 0 ? 30 : 0,\n location: f.location ? 20 : 0, call: f.call === true ? 20 : 0};\nd.points = points;\nd.score = Object.values(points).reduce((a,b)=>a+b,0);\nd.tag = d.score >= 80 ? 'Hot' : d.score >= 50 ? 'Warm' : 'Cold';\nconst questions = {intent:'Are you looking to buy or rent?', budget:'What is your budget in AED?',\n location:'Which area do you prefer? Try Dubai Marina, Downtown Dubai or JVC.',\n days:'How soon do you want to move forward? For example, 30 days.',\n call:'Would you like a consultant to call you? Please reply yes or no.'};\nd.next = Object.keys(questions).find(k=>f[k] == null) || '';\nd.stage = d.next ? 'Qualifying' : d.tag === 'Hot' ? 'Hot lead' : d.tag === 'Warm' ? 'Follow-up' : 'Nurture';\nd.action = d.next ? 'Awaiting reply' : f.call ? 'Notify sales \u00b7 callback requested' :\n d.tag === 'Hot' ? 'Notify sales \u00b7 no call' : d.tag === 'Warm' ? 'Review in 24 hours \u00b7 no call' : 'Nurture \u00b7 no call';\nd.reply = questions[d.next] || (f.call ? 'Thanks! Your callback request is in the sales queue.' : 'Thanks! I\u2019ve saved your preferences. No call requested.');\nif (!d.next && d.tag === 'Hot') d.action = f.call ? 'Notify sales \u00b7 priority callback' : d.action;\nreturn [{json:d}];"
+      }
+    },
+    {
+      "name": "Upsert GHL contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "a569e507-be0b-5d2b-b427-8aff970f0070",
+      "position": [
+        1300,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/ghl/contact",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 500
+    },
+    {
+      "name": "Update opportunity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "d07d37b7-c1e4-524e-a5a5-0917df48b3ef",
+      "position": [
+        1520,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/ghl/opportunity",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 500
+    },
+    {
+      "name": "Queue next action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "94c65a93-8d10-5aed-919f-fbdda7b222d1",
+      "position": [
+        1740,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/ghl/queue",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 500
+    },
+    {
+      "name": "Send mock reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "59c25d04-6e5a-5234-9366-b1ae5449fb7a",
+      "position": [
+        1960,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/whatsapp/send",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 500
+    }
+  ],
+  "connections": {
+    "WhatsApp webhook": {
+      "main": [
+        [
+          {
+            "node": "Read message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read message": {
+      "main": [
+        [
+          {
+            "node": "Load conversation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load conversation": {
+      "main": [
+        [
+          {
+            "node": "Extract fields (mock AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract fields (mock AI)": {
+      "main": [
+        [
+          {
+            "node": "Score and qualify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score and qualify": {
+      "main": [
+        [
+          {
+            "node": "Upsert GHL contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert GHL contact": {
+      "main": [
+        [
+          {
+            "node": "Update opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update opportunity": {
+      "main": [
+        [
+          {
+            "node": "Queue next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue next action": {
+      "main": [
+        [
+          {
+            "node": "Send mock reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}
