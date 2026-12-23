@@ -2,6 +2,12 @@
 
 A local n8n demo for a fictional Dubai property agency. The workflow runs in real n8n. WhatsApp, AI extraction, GoHighLevel and the sales queue are simulated locally. No account, token or paid API is required to run the demo.
 
+## Try it in your browser
+
+[Open the interactive demo](https://kamranfarrukh004-dev.github.io/n8n-whatsapp-ghl-demo/) and press **Run demo**. Select another example or type your own replies. **Show workflow** opens the nine-step diagram. Replaying a sample replaces that sample’s simulated conversation. Refresh the page to clear the session.
+
+The public version runs entirely in your tab and simulates the webhook and CRM. The local version below runs the actual n8n workflow.
+
 ## Run on this Mac
 
 Double-click **Start.command** in Finder, or run `bash Start.command` from this directory. Open [the lead desk](http://127.0.0.1:8787) and keep the Terminal window open. Control+C stops both processes. If the launcher says the demo is already running, use the open page.
